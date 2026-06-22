@@ -60,29 +60,32 @@ def timer_start():
 window = tk.Tk()
 window.title("Timer Project")
 window.geometry("300x450")
-window.config(bg = "purple")
+window.config(bg = "#2C3E50")
 window.resizable(False,False)
 
-timer_label = tk.Label(window,text='00:00:00',
-                       bg='yellow', fg ='purple',
-                       font = ('Arial',30))
-timer_label.grid(row=2,column=1)
+main_frame = tk.Frame(window, bg="#2C3E50",bd = 3, relief = 'ridge')
+main_frame.place(relx=0.5, rely=0.5, anchor="center")
 
-entry = tk.Entry(window,bg='yellow',fg='purple',width='4',font =(30))
-entry.grid(row=4,column=1)
+timer_label = tk.Label(main_frame,text='00:00:00',
+                       bg='#34495E', fg ='#ECF0F1',
+                       font = ('Arial',30),width=10,pady=15)
+timer_label.grid(row=0, column=0, columnspan=2, pady=(40, 30))
+
+entry = tk.Entry(main_frame,bg='#ECF0F1',fg='#2C3E50',width='4',font =(30),justify='center')
+entry.grid(row=1, column=0, columnspan=2, pady=20)
 
 
-start_button = tk.Button(window, text = 'Start', command = timer_start)
-start_button.grid(row=5,column=1)
+start_button = tk.Button(main_frame, bg = "#27AE60",text = 'Start', command = timer_start)
+start_button.grid(row=2, column=0, padx=10, pady=10)
 
-stop_button = tk.Button(window,text ='Stop', command=timer_stop )
-stop_button.grid(row=5,column=2)
+stop_button = tk.Button(main_frame,text ='Stop', bg ='#E74C3C', command=timer_stop )
+stop_button.grid(row=2, column=1, padx=10, pady=10)
 
-resume_button = tk.Button(window,text="Resume",command = timer_resume)
-resume_button.grid(row=6,column = 2)
+resume_button = tk.Button(main_frame,text="Resume",bg = '#3498DB' ,command = timer_resume)
+resume_button.grid(row=3, column=0, padx=10, pady=10)
 
-reset_button = tk.Button(window, text = 'Reset', command = timer_reset)
-reset_button.grid(row=6,column = 1)
+reset_button = tk.Button(main_frame, text = 'Reset',bg = '#F39C12' , command = timer_reset)
+reset_button.grid(row=3, column=1, padx=10, pady=10)
 
 window.mainloop()
 
@@ -90,10 +93,6 @@ window.mainloop()
 
 
 # print('Times Up !!')
-# i want to place the label of 00:00:00 in a circle 
 
-# then i want the input below it center aligned 
-
-# a start button on the left and a stop button on the right
 
 
