@@ -12,12 +12,17 @@ def timer_reset():
 
     if after_id:
         window.after_cancel(after_id)
-        after_id = None
+        after_id = None 
+
     remaining_time = 0
     is_running = False
     entry.config(state = 'normal')
     entry.delete(0,tk.END)
     timer_label.config(text="00:00:00")
+    stop_button.config(state='disabled')
+    start_button.config(state='normal')
+    resume_button.config(state='disabled')
+    reset_button.config(state = 'disabled')
 
 def timer_resume():
     global remaining_time
@@ -26,6 +31,7 @@ def timer_resume():
 
 def timer_stop() :
     global after_id,is_running
+    resume_button.config(state='normal')
     if after_id:
         window.after_cancel(after_id)
         after_id = None
@@ -35,6 +41,10 @@ def countdown(x) :
     global after_id,remaining_time,is_running
     remaining_time = x
     is_running = True
+    resume_button.config(state ='disabled')
+    stop_button.config(state='normal')
+    start_button.config(state ='disabled')
+    reset_button.config(state='normal')
 
     if x >= 1 :
         seconds = x % 60
@@ -47,13 +57,25 @@ def countdown(x) :
         timer_label.config(text="Time's Up")
         is_running = False
         entry.config(state= 'normal')
+        stop_button.config(state='disabled')
+        reset_button.config(state='disabled')
+        start_button.config(state='normal')
 
 def timer_start():
     global is_running
     if is_running :
         return
 
-    timer = int(entry.get())
+    try:
+        timer = int(entry.get())
+
+        if timer <= 0:
+            raise ValueError
+
+    except ValueError:
+        timer_label.config(text="Invalid Input")
+        return
+    
     entry.config(state = 'disabled')
     countdown(timer)
 
@@ -78,13 +100,13 @@ entry.grid(row=1, column=0, columnspan=2, pady=20)
 start_button = tk.Button(main_frame, bg = "#27AE60",text = 'Start', command = timer_start)
 start_button.grid(row=2, column=0, padx=10, pady=10)
 
-stop_button = tk.Button(main_frame,text ='Stop', bg ='#E74C3C', command=timer_stop )
+stop_button = tk.Button(main_frame,text ='Stop', bg ='#E74C3C', state= 'disabled',command=timer_stop )
 stop_button.grid(row=2, column=1, padx=10, pady=10)
 
-resume_button = tk.Button(main_frame,text="Resume",bg = '#3498DB' ,command = timer_resume)
+resume_button = tk.Button(main_frame,text="Resume",bg = '#3498DB' ,state= 'disabled',command = timer_resume)
 resume_button.grid(row=3, column=0, padx=10, pady=10)
 
-reset_button = tk.Button(main_frame, text = 'Reset',bg = '#F39C12' , command = timer_reset)
+reset_button = tk.Button(main_frame, text = 'Reset',bg = '#F39C12',state= 'disabled' , command = timer_reset)
 reset_button.grid(row=3, column=1, padx=10, pady=10)
 
 window.mainloop()
