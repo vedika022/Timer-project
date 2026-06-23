@@ -1,11 +1,13 @@
 
 import tkinter as tk
+from tkinter import ttk
 
 
 # timer = int(input('Enter Time in Seconds : '))
 after_id = None
 remaining_time = 0
 is_running = False
+total_time = 0
 
 def timer_reset():
     global is_running,remaining_time,after_id
@@ -17,6 +19,8 @@ def timer_reset():
     remaining_time = 0
     is_running = False
     set_entry_state('normal')
+
+    progress['value'] = 0
 
     entry_hours.delete(0,tk.END)
     entry_minutes.delete(0,tk.END)
@@ -42,7 +46,7 @@ def timer_stop() :
     is_running = False
 
 def countdown(x) :
-    global after_id,remaining_time,is_running
+    global after_id,remaining_time,is_running,total_time
     remaining_time = x
     is_running = True
     resume_button.config(state ='disabled')
@@ -55,9 +59,12 @@ def countdown(x) :
         minutes = x // 60 % 60
         hours = x // 3600
         timer_label.config(text = f"{hours :02}:{minutes :02}:{seconds :02}" )
+        progress['value'] =total_time -x 
         after_id = window.after(1000,countdown,x-1)
         # print(f"{hours :02}:{minutes :02}:{seconds :02}", end='\r')
     else :
+        progress["value"] = total_time
+
         timer_label.config(text="Time's Up")
         is_running = False
         set_entry_state('normal')
@@ -71,7 +78,7 @@ def countdown(x) :
         start_button.config(state='normal')
 
 def timer_start():
-    global is_running
+    global is_running,total_time
     if is_running :
         return
 
@@ -91,7 +98,9 @@ def timer_start():
     except ValueError:
         timer_label.config(text="Invalid Input")
         return
-    
+    total_time = total_seconds
+    progress['maximum']=total_time
+    progress['value'] = 0
     set_entry_state('disabled')
     countdown(total_seconds)
 
@@ -150,6 +159,20 @@ resume_button.grid(row=3, column=0 ,padx=10, pady=10)
 
 reset_button = tk.Button(main_frame, text = 'Reset',bg = "#CAA314",state= 'disabled' , command = timer_reset)
 reset_button.grid(row=3, column=1, padx=10, pady=10)
+
+style = ttk.Style()
+
+style.theme_use('clam')  # Important: allows color customization
+
+style.configure(
+    "Cute.Horizontal.TProgressbar",
+    troughcolor="#521170",   # background of the bar
+    background="#E39FF6",    # filled portion
+    thickness=40             # height of the bar
+)
+
+progress=ttk.Progressbar(main_frame,orient='horizontal',length=250,mode='determinate', style="Cute.Horizontal.TProgressbar")
+progress.grid(row=4, column=0, columnspan=2, pady=20,padx = 10)
 
 window.mainloop()
 
