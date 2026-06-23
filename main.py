@@ -16,8 +16,12 @@ def timer_reset():
 
     remaining_time = 0
     is_running = False
-    entry.config(state = 'normal')
-    entry.delete(0,tk.END)
+    set_entry_state('normal')
+
+    entry_hours.delete(0,tk.END)
+    entry_minutes.delete(0,tk.END)
+    entry_seconds.delete(0,tk.END)
+
     timer_label.config(text="00:00:00")
     stop_button.config(state='disabled')
     start_button.config(state='normal')
@@ -48,15 +52,20 @@ def countdown(x) :
 
     if x >= 1 :
         seconds = x % 60
-        minutes = int(x / 60) % 60
-        hours = int(x / 3600)
+        minutes = x // 60 % 60
+        hours = x // 3600
         timer_label.config(text = f"{hours :02}:{minutes :02}:{seconds :02}" )
         after_id = window.after(1000,countdown,x-1)
         # print(f"{hours :02}:{minutes :02}:{seconds :02}", end='\r')
     else :
         timer_label.config(text="Time's Up")
         is_running = False
-        entry.config(state= 'normal')
+        set_entry_state('normal')
+
+        entry_hours.delete(0,tk.END)
+        entry_minutes.delete(0,tk.END)
+        entry_seconds.delete(0,tk.END)
+
         stop_button.config(state='disabled')
         reset_button.config(state='disabled')
         start_button.config(state='normal')
@@ -67,46 +76,79 @@ def timer_start():
         return
 
     try:
-        timer = int(entry.get())
+        hours = int(entry_hours.get() or 0)
+        minutes = int(entry_minutes.get() or 0)
+        seconds = int(entry_seconds.get() or 0)
 
-        if timer <= 0:
+        if minutes not in range(60) or seconds not in range(60):
+            raise ValueError
+
+        total_seconds = (hours * 3600) + (minutes * 60) + seconds
+
+        if total_seconds <= 0:
             raise ValueError
 
     except ValueError:
         timer_label.config(text="Invalid Input")
         return
     
-    entry.config(state = 'disabled')
-    countdown(timer)
+    set_entry_state('disabled')
+    countdown(total_seconds)
+
+def set_entry_state(state) :
+    entry_seconds.config(state = state)
+    entry_minutes.config(state=state)
+    entry_hours.config(state=state)
 
 window = tk.Tk()
 window.title("Timer Project")
 window.geometry("300x450")
-window.config(bg = "#2C3E50")
+window.config(bg = "#220656")
 window.resizable(False,False)
 
-main_frame = tk.Frame(window, bg="#2C3E50",bd = 3, relief = 'ridge')
+main_frame = tk.Frame(window, bg="#331561",bd = 3, relief = 'ridge')
 main_frame.place(relx=0.5, rely=0.5, anchor="center")
+main_frame.columnconfigure(0, weight=1)
+main_frame.columnconfigure(1, weight=1)
+
 
 timer_label = tk.Label(main_frame,text='00:00:00',
-                       bg='#34495E', fg ='#ECF0F1',
+                       bg="#521170", fg ="#C9B4E1",
                        font = ('Arial',30),width=10,pady=15)
-timer_label.grid(row=0, column=0, columnspan=2, pady=(40, 30))
+timer_label.grid(row=0, column=0, columnspan=3, pady=(40, 30))
 
-entry = tk.Entry(main_frame,bg='#ECF0F1',fg='#2C3E50',width='4',font =(30),justify='center')
-entry.grid(row=1, column=0, columnspan=2, pady=20)
+entry_frame = tk.Frame(main_frame,bg="#521170", bd = 3,relief = 'ridge')
+entry_frame.grid(row=1, column=0, columnspan=2, pady=10, padx=20, sticky="ew")
+entry_frame.columnconfigure(0, weight = 2)
+entry_frame.columnconfigure(1, weight = 1)
+entry_frame.columnconfigure(2, weight = 2)
+entry_frame.columnconfigure(3, weight = 1)
+entry_frame.columnconfigure(4, weight = 2)
 
+entry_hours = tk.Entry(entry_frame,bg="#C9B4E1",fg="#521170",width='2',font =(30),justify='center')
+entry_hours.grid(row=0, column=0, pady=10, padx=(10, 2), sticky="ew")
 
-start_button = tk.Button(main_frame, bg = "#27AE60",text = 'Start', command = timer_start)
+entry_minutes = tk.Entry(entry_frame,bg="#C9B4E1",fg="#521170",width='2',font =(30),justify='center')
+entry_minutes.grid(row=0, column=2, pady=10, padx=2, sticky="ew")
+
+entry_seconds = tk.Entry(entry_frame,bg="#C9B4E1",fg="#521170",width='2',font =(30),justify='center')
+entry_seconds.grid(row=0, column=4, pady=10, padx=(2, 10), sticky="ew")
+
+lbl_colon1 = tk.Label(entry_frame, text=":", bg="#521170", fg="#C9B4E1", font=('Arial', 20))
+lbl_colon1.grid(row=0, column=1, pady=10, sticky="ew")
+lbl_colon2 = tk.Label(entry_frame, text=":", bg="#521170", fg="#C9B4E1", font=('Arial', 20))
+lbl_colon2.grid(row=0, column=3, pady=10, sticky="ew")
+
+start_button = tk.Button(main_frame, bg = "#46CC0C",text = 'Start', command = timer_start)
 start_button.grid(row=2, column=0, padx=10, pady=10)
 
-stop_button = tk.Button(main_frame,text ='Stop', bg ='#E74C3C', state= 'disabled',command=timer_stop )
-stop_button.grid(row=2, column=1, padx=10, pady=10)
+stop_button = tk.Button(main_frame,text ='Stop', bg ="#D71919", state= 'disabled',command=timer_stop )
+stop_button.grid(row=2, column=1, pady=10,padx=10)
 
-resume_button = tk.Button(main_frame,text="Resume",bg = '#3498DB' ,state= 'disabled',command = timer_resume)
-resume_button.grid(row=3, column=0, padx=10, pady=10)
+resume_button = tk.Button(main_frame,text="Resume",bg = "#2076D2" ,state= 'disabled',command = timer_resume)
+resume_button.grid(row=3, column=0 ,padx=10, pady=10)
 
-reset_button = tk.Button(main_frame, text = 'Reset',bg = '#F39C12',state= 'disabled' , command = timer_reset)
+reset_button = tk.Button(main_frame, text = 'Reset',bg = "#CAA314",state= 'disabled' , command = timer_reset)
 reset_button.grid(row=3, column=1, padx=10, pady=10)
 
 window.mainloop()
