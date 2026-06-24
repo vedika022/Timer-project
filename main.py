@@ -1,13 +1,18 @@
 
 import tkinter as tk
 from tkinter import ttk
+import pygame
 
-
-# timer = int(input('Enter Time in Seconds : '))
+# initialize the mixer
+pygame.init()
+pygame.mixer.init()
+pygame.mixer.music.load("music.mp3")
+# globals
 after_id = None
 remaining_time = 0
 is_running = False
 total_time = 0
+
 
 def timer_reset():
     global is_running,remaining_time,after_id
@@ -16,6 +21,7 @@ def timer_reset():
         window.after_cancel(after_id)
         after_id = None 
 
+    pygame.mixer.music.stop()
     remaining_time = 0
     is_running = False
     set_entry_state('normal')
@@ -25,6 +31,8 @@ def timer_reset():
     entry_hours.delete(0,tk.END)
     entry_minutes.delete(0,tk.END)
     entry_seconds.delete(0,tk.END)
+
+    stop_music_button.config(state ='disabled')
 
     timer_label.config(text="00:00:00")
     stop_button.config(state='disabled')
@@ -46,15 +54,16 @@ def timer_stop() :
     is_running = False
 
 def countdown(x) :
-    global after_id,remaining_time,is_running,total_time
+    global after_id,remaining_time,is_running,total_time,sound
     remaining_time = x
     is_running = True
     resume_button.config(state ='disabled')
     stop_button.config(state='normal')
     start_button.config(state ='disabled')
     reset_button.config(state='normal')
+    stop_music_button.config(state= 'disabled')
 
-    if x >= 1 :
+    if x > 0 :
         seconds = x % 60
         minutes = x // 60 % 60
         hours = x // 3600
@@ -62,16 +71,23 @@ def countdown(x) :
         progress['value'] =total_time -x 
         after_id = window.after(1000,countdown,x-1)
         # print(f"{hours :02}:{minutes :02}:{seconds :02}", end='\r')
+        # if x > 0:
+        #     after_id = window.after(1000, countdown, x - 1)
     else :
+        # window.bell()
+        # winsound.Beep(1000,1000)
+        pygame.mixer.music.play(-1)
         progress["value"] = total_time
 
-        timer_label.config(text="Time's Up")
+        timer_label.config(text="00:00:00")
         is_running = False
         set_entry_state('normal')
 
         entry_hours.delete(0,tk.END)
         entry_minutes.delete(0,tk.END)
         entry_seconds.delete(0,tk.END)
+
+        stop_music_button.config(state = 'normal')
 
         stop_button.config(state='disabled')
         reset_button.config(state='disabled')
@@ -81,6 +97,7 @@ def timer_start():
     global is_running,total_time
     if is_running :
         return
+    pygame.mixer.music.stop()
 
     try:
         hours = int(entry_hours.get() or 0)
@@ -108,6 +125,11 @@ def set_entry_state(state) :
     entry_seconds.config(state = state)
     entry_minutes.config(state=state)
     entry_hours.config(state=state)
+
+def stop_music():
+    pygame.mixer.music.stop()
+    stop_music_button.config(state = 'disabled')
+
 
 window = tk.Tk()
 window.title("Timer Project")
@@ -172,7 +194,10 @@ style.configure(
 )
 
 progress=ttk.Progressbar(main_frame,orient='horizontal',length=250,mode='determinate', style="Cute.Horizontal.TProgressbar")
-progress.grid(row=4, column=0, columnspan=2, pady=20,padx = 10)
+progress.grid(row=5, column=0, columnspan=2, pady=20,padx = 10)
+
+stop_music_button =  tk.Button(main_frame,bg="#C9B4E1",fg='#521170',text = 'Stop the Music',command = stop_music,state = 'disabled')
+stop_music_button.grid(row = 4,column = 0, columnspan = 4)
 
 window.mainloop()
 
